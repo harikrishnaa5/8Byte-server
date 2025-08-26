@@ -4,21 +4,16 @@ import { portfolioData } from "../constants.js";
 import yahooFinance from "yahoo-finance2";
 
 router.get("/cmp", async (req, res) => {
-    console.log(
-        "entering inside"
-    )
     try {
         const updatedPortfolio = await Promise.all(
             portfolioData?.map(async (stock) => {
                 const quote = await yahooFinance.quote(stock.symbol);
-                console.log(quote, 'quote')
                 const cmp = quote.regularMarketPrice;
                 const presentValue = cmp * stock.quantity;
                 const gainLoss = Math.round((cmp - stock.purchasePrice) * stock.quantity * 100) / 100;
                 return { ...stock, cmp, presentValue, gainLoss };
             })
         );
-        console.log(updatedPortfolio, "updatedportfolio")
         const sectorTotal = updatedPortfolio.reduce((acc, stock) => {
             if (!acc[stock.sector]) {
                 acc[stock.sector] = { presentValue: 0, gainLoss: 0, investment: 0 };
